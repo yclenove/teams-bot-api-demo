@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-06-15（文档端口修复）
+- Summary: 默认端口改为 8088，文档打包进 classpath 静态资源，修复 /docs 404
+- Affected: application.properties, WebConfig, static/docs/, README, docs/*.html
+- Impact: 避免与 Zookeeper Jetty(8080) 冲突；启动后访问 http://localhost:8088/docs/glossary.html
+
 ## 2026-06-15（更新）
 - Summary: README 扩写、新增术语解释页、项目降级为 JDK 8（Spring Boot 2.7.18）
 - Affected:

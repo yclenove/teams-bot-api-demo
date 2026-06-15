@@ -1,21 +1,18 @@
 package com.example.teamsbot.config;
 
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.nio.file.Paths;
-
 /**
- * 将项目根目录 docs/ 映射为 /docs/** 静态资源，便于本地浏览 HTML 文档包。
+ * 文档入口重定向：/docs → /docs/index.html
+ * HTML 文件位于 classpath:/static/docs/（由 Maven 打包进 jar）。
  */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
     @Override
-    public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        String docsPath = Paths.get("docs").toAbsolutePath().toUri().toString();
-        registry.addResourceHandler("/docs/**")
-                .addResourceLocations(docsPath, "classpath:/static/docs/");
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addRedirectViewController("/docs", "/docs/index.html");
     }
 }

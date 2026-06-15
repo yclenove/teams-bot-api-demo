@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adaptive Cards — Teams Bot API Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Teams Bot API Demo</h1>
+    <p class="subtitle">下游 API + Adaptive Card 文档包 · JDK 8</p>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="glossary.html">术语解释</a>
+      <a href="adaptive-cards.html" class="active">Adaptive Cards</a>
+      <a href="teams-bot-integration.html">Teams Bot 集成</a>
+      <a href="entity-classes.html">实体类参考</a>
+      <a href="api-examples.html">接口示例</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="hero">
+      <h2>Adaptive Cards 指南</h2>
+      <p>Adaptive Card 是 Teams Bot 中最常用的交互 UI 格式，本质是一段 JSON，由 Teams 客户端渲染为原生表单/卡片。</p>
+    </div>
+
+    <section>
+      <h3>什么是 Adaptive Card</h3>
+      <p>
+        Adaptive Card 是平台无关的 UI 片段，用 JSON 描述，由客户端（Teams、Outlook 等）渲染。
+        详见官方站点 <a href="https://adaptivecards.io/">adaptivecards.io</a>。
+      </p>
+      <ul>
+        <li><code>body</code>：展示元素（TextBlock、Input.*、FactSet 等）</li>
+        <li><code>actions</code>：按钮（Action.Submit、Action.OpenUrl 等）</li>
+        <li><code>version</code>：建议 Teams 使用 <code>1.5</code></li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>WorkTracker 表单 Card 示例</h3>
+      <pre><code>{
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "WorkTracker - New Task",
+      "size": "Large",
+      "weight": "Bolder"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "taskType",
+      "label": "Task Type",
+      "style": "filtered",
+      "isRequired": true,
+      "choices": [
+        {"title": "KYC", "value": "KYC"},
+        {"title": "Contract", "value": "Contract"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "legalEntity",
+      "label": "Legal Entity",
+      "isRequired": true,
+      "value": "公司1"
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Submit",
+      "data": {"formType": "operateSubmit"}
+    }
+  ]
+}</code></pre>
+    </section>
+
+    <section>
+      <h3>Java 官方 jar 包现状</h3>
+      <table>
+        <tr><th>依赖</th><th>说明</th><th>后端可用？</th></tr>
+        <tr>
+          <td><code>io.adaptivecards:adaptivecards-android</code></td>
+          <td>官方 Object Model，含完整实体类</td>
+          <td>❌ 仅 Android，依赖 JNI/C++</td>
+        </tr>
+        <tr>
+          <td><code>com.microsoft.bot:bot-schema</code></td>
+          <td>Activity / Attachment 信封</td>
+          <td>⚠️ Card 内容是 Object/JsonNode，无 Card 元素类</td>
+        </tr>
+        <tr>
+          <td><code>AdaptiveCards</code> NuGet (.NET)</td>
+          <td>完整强类型 Card 模型</td>
+          <td>❌ Java 无等价物</td>
+        </tr>
+        <tr>
+          <td>本项目自建 POJO</td>
+          <td><code>com.example.teamsbot.card.model.*</code></td>
+          <td>✅ 推荐</td>
+        </tr>
+      </table>
+      <div class="callout callout-warn">
+        <strong>结论：</strong>Microsoft 未提供可用于 Spring Boot 后端的 Adaptive Card 实体类 jar。
+        官方 Java 文档的做法是 JSON → <code>ObjectNode</code> → <code>Attachment.content</code>。
+        本项目提供了轻量 POJO + Builder 作为替代方案。
+      </div>
+    </section>
+
+    <section>
+      <h3>三种实现方式对比</h3>
+      <table>
+        <tr><th>方式</th><th>优点</th><th>缺点</th><th>适用场景</th></tr>
+        <tr>
+          <td>JSON 模板 + 占位符</td>
+          <td>最快、与 Designer 导出一致</td>
+          <td>动态逻辑弱</td>
+          <td>固定表单</td>
+        </tr>
+        <tr>
+          <td>自建 POJO + Jackson</td>
+          <td>类型安全、可维护</td>
+          <td>需维护类</td>
+          <td><strong>推荐</strong></td>
+        </tr>
+        <tr>
+          <td>ObjectNode 动态拼装</td>
+          <td>极度灵活</td>
+          <td>可读性差</td>
+          <td>结构频繁变化</td>
+        </tr>
+      </table>
+    </section>
+
+    <section>
+      <h3>Action.Submit 回传数据</h3>
+      <p>用户点击 Submit 后，Teams 将各 <code>Input.*</code> 的 <code>id</code> 与 <code>Action.Submit.data</code> 合并：</p>
+      <pre><code>{
+  "taskType": "KYC",
+  "legalEntity": "公司1",
+  "operateType": "New",
+  "formType": "operateSubmit"
+}</code></pre>
+      <p>上游 Bot 收到 <code>activity.value</code> 后，转发到你的 POST 接口处理。</p>
+    </section>
+
+    <section>
+      <h3>本项目代码位置</h3>
+      <ul>
+        <li>实体类：<code>src/main/java/com/example/teamsbot/card/model/</code></li>
+        <li>Builder：<code>src/main/java/com/example/teamsbot/card/builder/CardBuilders.java</code></li>
+        <li>JSON 模板：<code>src/main/resources/cards/work-tracker-form.json</code></li>
+      </ul>
+    </section>
+
+    <footer>
+      <p><a href="entity-classes.html">下一章：实体类参考 →</a></p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

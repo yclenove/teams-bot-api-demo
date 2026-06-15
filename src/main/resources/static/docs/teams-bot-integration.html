@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teams Bot 集成 — Teams Bot API Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Teams Bot API Demo</h1>
+    <p class="subtitle">下游 API + Adaptive Card 文档包 · JDK 8</p>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="glossary.html">术语解释</a>
+      <a href="adaptive-cards.html">Adaptive Cards</a>
+      <a href="teams-bot-integration.html" class="active">Teams Bot 集成</a>
+      <a href="entity-classes.html">实体类参考</a>
+      <a href="api-examples.html">接口示例</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="hero">
+      <h2>Teams Bot 集成指南</h2>
+      <p>
+        本章说明<strong>上游 Teams Bot 服务</strong>如何与<strong>你的下游 Java API</strong> 对接。
+        涉及的名词（Activity、Attachment、Submit、activity.value 等）见
+        <a href="glossary.html">术语解释</a>。
+      </p>
+    </div>
+
+    <section>
+      <h3>职责划分</h3>
+      <table>
+        <tr><th>组件</th><th>是什么</th><th>职责</th></tr>
+        <tr><td>Teams Client</td><td>用户安装的 Teams 客户端</td><td>把 Adaptive Card JSON 渲染成表单；收集用户输入；点击 Submit 后把数据交给 Bot</td></tr>
+        <tr><td>上游 Teams Bot</td><td>使用 Bot Framework SDK 的后端服务</td><td>与 Azure/Teams 收发 Activity；HTTP 调用你的 API；把 Card 或 Activity 转给用户</td></tr>
+        <tr><td>下游 Java API（你）</td><td>普通 Spring Boot REST 服务（本仓库）</td><td>业务逻辑；返回 Card JSON 或 Activity 信封；处理 Submit 后的表单数据</td></tr>
+        <tr><td>Azure Bot Service</td><td>Azure 上的 Bot 注册与路由服务</td><td>管理 Bot 身份（App ID）；把 Teams 消息路由到上游 Bot 的 Messaging Endpoint</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h3>完整交互流程</h3>
+      <div class="flow">1. 用户在 Teams 发送消息（如 "new task"）
+2. 上游 Bot 收到 onMessageActivity
+3. Bot 调用 GET /api/teams/cards/work-tracker
+4. 下游 API 返回 Adaptive Card JSON
+5. Bot 包装为 Attachment 发送给 Teams
+   contentType: application/vnd.microsoft.card.adaptive
+6. 用户填写表单，点击 Submit
+7. Teams 将 Input 值 + Action.Submit.data 合并为 activity.value
+8. Bot 收到 Submit，调用 POST /api/teams/actions/work-tracker/submit
+9. 下游 API 处理业务，返回确认 Card
+10. Bot 将确认 Card 发送给用户</div>
+    </section>
+
+    <section>
+      <h3>两种 API 返回契约</h3>
+
+      <h4>契约 A：只返回 Adaptive Card（推荐）</h4>
+      <p>上游 Bot 自行包装 Attachment，最常见。</p>
+      <pre><code>// 下游 API 响应
+{
+  "code": 0,
+  "message": "success",
+  "data": {
+    "type": "AdaptiveCard",
+    "version": "1.5",
+    "body": [ ... ],
+    "actions": [ ... ]
+  }
+}
+
+// 上游 Bot 包装（C# / Java 伪代码）
+attachment.contentType = "application/vnd.microsoft.card.adaptive";
+attachment.content = apiResponse.data;</code></pre>
+
+      <h4>契约 B：返回完整 Bot Activity</h4>
+      <p>上游 Bot 直接转发，适合 Bot 层零加工场景。</p>
+      <pre><code>// GET /api/teams/activities/work-tracker
+{
+  "code": 0,
+  "data": {
+    "type": "message",
+    "attachments": [{
+      "contentType": "application/vnd.microsoft.card.adaptive",
+      "content": { "type": "AdaptiveCard", ... }
+    }]
+  }
+}</code></pre>
+    </section>
+
+    <section>
+      <h3>上游 Bot 伪代码（Java Bot Framework）</h3>
+      <pre><code>@Override
+protected CompletableFuture&lt;Void&gt; onMessageActivity(TurnContext ctx) {
+    String text = ctx.getActivity().getText().trim();
+    if ("new task".equalsIgnoreCase(text)) {
+        // 1. 调用下游 API 获取 Card
+        AdaptiveCard card = downstreamClient.getWorkTrackerCard("公司1");
+        // 2. 包装 Attachment 发送
+        Attachment att = new Attachment();
+        att.setContentType("application/vnd.microsoft.card.adaptive");
+        att.setContent(card);
+        return ctx.sendActivity(MessageFactory.attachment(att)).thenApply(r -> null);
+    }
+    return CompletableFuture.completedFuture(null);
+}
+
+@Override
+protected CompletableFuture&lt;Void&gt; onTeamsMessagingExtensionSubmitAction(...) {
+    // 或处理 Adaptive Card Submit
+    JsonNode value = (JsonNode) ctx.getActivity().getValue();
+    if ("operateSubmit".equals(value.get("formType").asText())) {
+        downstreamClient.submitWorkTracker(value);
+    }
+    ...
+}</code></pre>
+    </section>
+
+    <section>
+      <h3>Azure 配置清单（上游 Bot 侧）</h3>
+      <ol>
+        <li>在 <a href="https://portal.azure.com/">Azure Portal</a> 创建 <strong>Azure Bot</strong> 资源</li>
+        <li>配置 Microsoft App ID / Password</li>
+        <li>在 Teams Channel 中启用 Bot</li>
+        <li>设置 Messaging Endpoint（Bot 服务地址，如 <code>https://your-bot.azurewebsites.net/api/messages</code>）</li>
+        <li>（可选）配置 OAuth Connection 用于登录场景</li>
+        <li>在 Bot 代码中配置下游 API Base URL</li>
+      </ol>
+      <div class="callout">
+        参考文档：
+        <a href="https://learn.microsoft.com/microsoftteams/platform/bots/how-to/conversations/conversation-basics">
+          Teams Bot 对话基础
+        </a> ·
+        <a href="https://learn.microsoft.com/azure/bot-service/bot-builder-howto-add-media-attachments">
+          发送 Adaptive Card 附件
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h3>安全建议</h3>
+      <ul>
+        <li>下游 API 与 Bot 之间使用内网或 mTLS / API Key 鉴权</li>
+        <li>Bot 透传 <code>userId</code>、<code>conversationId</code> 给下游，便于审计</li>
+        <li>不要在 Card JSON 中暴露敏感 token</li>
+        <li>Submit 数据需做服务端校验（<code>@Valid</code>），不可信任客户端</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>常见问题</h3>
+      <h4>Q: 我需要引入 bot-builder 全套依赖吗？</h4>
+      <p>不需要。下游只需 Spring Boot + Jackson + 自建 Card POJO。bot-schema 仅在需要 Activity 信封类时可选引入。</p>
+
+      <h4>Q: Card 在 Teams 不显示？</h4>
+      <p>检查 <code>contentType</code> 是否为 <code>application/vnd.microsoft.card.adaptive</code>，以及 JSON 是否合法。</p>
+
+      <h4>Q: Submit 后 Bot 没收到数据？</h4>
+      <p>确认 Bot 正确处理了 <code>activity.value</code>，且 Action.Submit 的 <code>associatedInputs</code> 为 <code>auto</code>。</p>
+    </section>
+
+    <footer>
+      <p><a href="api-examples.html">下一章：接口示例 →</a></p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

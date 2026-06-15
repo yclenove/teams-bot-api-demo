@@ -20,7 +20,7 @@ Teams Bot **下游 Java API** 完整示例项目（**JDK 8**）：Adaptive Card 
 
 上游 Bot 在用户说「新建任务」时，会 HTTP 调用你的接口；你把 Adaptive Card 的 JSON 返回给它；它再包装成 Bot 消息发给 Teams 用户。
 
-> 不熟悉 Teams / Bot / Activity 等名词？请先阅读 [docs/glossary.html](docs/glossary.html)（术语解释），或启动服务后打开 `http://localhost:8080/docs/glossary.html`。
+> 不熟悉 Teams / Bot / Activity 等名词？请先阅读 [docs/glossary.html](docs/glossary.html)（术语解释），或启动服务后打开 `http://localhost:8088/docs/glossary.html`。
 
 ---
 
@@ -43,6 +43,7 @@ Teams Bot **下游 Java API** 完整示例项目（**JDK 8**）：Adaptive Card 
 | JDK | **1.8（Java 8）** |
 | Maven | 3.6+ |
 | Spring Boot | 2.7.18（兼容 JDK 8 的最后一版 Spring Boot 2.x） |
+| 默认端口 | **8088**（本机 8080 常被 Zookeeper 占用，勿与 Jetty 管理端口混淆） |
 
 验证 JDK 版本：
 
@@ -65,15 +66,15 @@ mvn spring-boot:run
 
 | 用途 | 地址 |
 |------|------|
-| 文档首页 | http://localhost:8080/docs/index.html |
-| 术语解释 | http://localhost:8080/docs/glossary.html |
-| WorkTracker 表单 Card API | http://localhost:8080/api/teams/cards/work-tracker |
+| 文档首页 | http://localhost:8088/docs/index.html |
+| 术语解释 | http://localhost:8088/docs/glossary.html |
+| WorkTracker 表单 Card API | http://localhost:8088/api/teams/cards/work-tracker |
 | 健康检查（任意 GET 接口） | 见下方接口列表 |
 
 获取一张表单 Card 示例：
 
 ```bash
-curl -s "http://localhost:8080/api/teams/cards/work-tracker?legalEntity=公司1"
+curl -s "http://localhost:8088/api/teams/cards/work-tracker?legalEntity=公司1"
 ```
 
 运行测试：

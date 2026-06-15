@@ -23,13 +23,13 @@
   <main class="main">
     <div class="hero">
       <h2>REST API 接口示例</h2>
-      <p>启动服务后（默认 <code>http://localhost:8080</code>），可用以下 curl 命令测试。</p>
+      <p>启动服务后（默认 <code>http://localhost:8088</code>），可用以下 curl 命令测试。</p>
     </div>
 
     <section>
       <h3>1. 获取 WorkTracker 表单 Card</h3>
       <p><span class="badge badge-get">GET</span> <code>/api/teams/cards/work-tracker?legalEntity=公司1</code></p>
-      <pre><code>curl -s "http://localhost:8080/api/teams/cards/work-tracker?legalEntity=公司1" | jq .</code></pre>
+      <pre><code>curl -s "http://localhost:8088/api/teams/cards/work-tracker?legalEntity=公司1" | jq .</code></pre>
       <h4>响应示例</h4>
       <pre><code>{
   "code": 0,
@@ -52,19 +52,19 @@
     <section>
       <h3>2. 获取审批 Card</h3>
       <p><span class="badge badge-get">GET</span> <code>/api/teams/cards/approval</code></p>
-      <pre><code>curl -s "http://localhost:8080/api/teams/cards/approval?requestId=R001&applicant=Alice&amount=1000%20USD&reason=Travel" | jq .</code></pre>
+      <pre><code>curl -s "http://localhost:8088/api/teams/cards/approval?requestId=R001&applicant=Alice&amount=1000%20USD&reason=Travel" | jq .</code></pre>
     </section>
 
     <section>
       <h3>3. 获取任务状态 Card</h3>
       <p><span class="badge badge-get">GET</span> <code>/api/teams/cards/task-status</code></p>
-      <pre><code>curl -s "http://localhost:8080/api/teams/cards/task-status?taskId=T001&status=Completed" | jq .</code></pre>
+      <pre><code>curl -s "http://localhost:8088/api/teams/cards/task-status?taskId=T001&status=Completed" | jq .</code></pre>
     </section>
 
     <section>
       <h3>4. 获取 Bot Activity 信封（含 Attachment）</h3>
       <p><span class="badge badge-get">GET</span> <code>/api/teams/activities/work-tracker</code></p>
-      <pre><code>curl -s "http://localhost:8080/api/teams/activities/work-tracker" | jq .</code></pre>
+      <pre><code>curl -s "http://localhost:8088/api/teams/activities/work-tracker" | jq .</code></pre>
       <h4>响应示例</h4>
       <pre><code>{
   "code": 0,
@@ -82,14 +82,14 @@
     <section>
       <h3>5. 获取纯文本 Activity</h3>
       <p><span class="badge badge-get">GET</span> <code>/api/teams/activities/text?text=Hello</code></p>
-      <pre><code>curl -s "http://localhost:8080/api/teams/activities/text?text=Hello%20Teams" | jq .</code></pre>
+      <pre><code>curl -s "http://localhost:8088/api/teams/activities/text?text=Hello%20Teams" | jq .</code></pre>
     </section>
 
     <section>
       <h3>6. 提交 WorkTracker 表单</h3>
       <p><span class="badge badge-post">POST</span> <code>/api/teams/actions/work-tracker/submit</code></p>
       <p>上游 Bot 收到 Action.Submit 后，将 <code>activity.value</code> 转发到此接口。</p>
-      <pre><code>curl -s -X POST "http://localhost:8080/api/teams/actions/work-tracker/submit" \
+      <pre><code>curl -s -X POST "http://localhost:8088/api/teams/actions/work-tracker/submit" \
   -H "Content-Type: application/json" \
   -d '{
     "taskType": "KYC",
@@ -119,7 +119,7 @@
     <section>
       <h3>7. 处理审批动作</h3>
       <p><span class="badge badge-post">POST</span> <code>/api/teams/actions/approval</code></p>
-      <pre><code>curl -s -X POST "http://localhost:8080/api/teams/actions/approval" \
+      <pre><code>curl -s -X POST "http://localhost:8088/api/teams/actions/approval" \
   -H "Content-Type: application/json" \
   -d '{
     "action": "approve",
