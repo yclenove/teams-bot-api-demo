@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>实体类参考 — Teams Bot API Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Teams Bot API Demo</h1>
+    <p class="subtitle">下游 API + Adaptive Card 文档包</p>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="adaptive-cards.html">Adaptive Cards</a>
+      <a href="teams-bot-integration.html">Teams Bot 集成</a>
+      <a href="entity-classes.html" class="active">实体类参考</a>
+      <a href="api-examples.html">接口示例</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="hero">
+      <h2>实体类参考</h2>
+      <p>本项目提供的 Adaptive Card 与 Bot Activity Java 实体类，使用 Jackson 多态序列化生成标准 JSON。</p>
+    </div>
+
+    <section>
+      <h3>包结构</h3>
+      <pre><code>com.example.teamsbot.card.model     — Adaptive Card 元素
+com.example.teamsbot.card.builder   — 预置 Card 构建器
+com.example.teamsbot.bot.model      — Bot Activity 信封
+com.example.teamsbot.api.dto        — 请求/响应 DTO
+com.example.teamsbot.api            — REST Controller</code></pre>
+    </section>
+
+    <section>
+      <h3>Card 根对象</h3>
+      <table>
+        <tr><th>类名</th><th>JSON type</th><th>说明</th></tr>
+        <tr><td><code>AdaptiveCard</code></td><td>AdaptiveCard</td><td>根对象，含 body + actions</td></tr>
+      </table>
+      <pre><code>AdaptiveCard card = AdaptiveCard.create()
+    .addBody(TextBlock.of("Hello").size("Large"))
+    .addAction(ActionSubmit.create("OK"));</code></pre>
+    </section>
+
+    <section>
+      <h3>Body 元素（CardElement 子类）</h3>
+      <table>
+        <tr><th>类名</th><th>JSON type</th><th>关键字段</th></tr>
+        <tr><td><code>TextBlock</code></td><td>TextBlock</td><td>text, size, weight, wrap, isSubtle, margin</td></tr>
+        <tr><td><code>InputText</code></td><td>Input.Text</td><td>id, label, placeholder, value, isRequired, isMultiline</td></tr>
+        <tr><td><code>InputChoiceSet</code></td><td>Input.ChoiceSet</td><td>id, label, style, choices[], isRequired</td></tr>
+        <tr><td><code>InputToggle</code></td><td>Input.Toggle</td><td>id, title, value, valueOn, valueOff</td></tr>
+        <tr><td><code>FactSet</code></td><td>FactSet</td><td>facts[] (title/value)</td></tr>
+        <tr><td><code>Container</code></td><td>Container</td><td>items[], style</td></tr>
+      </table>
+
+      <h4>InputChoiceSet 示例</h4>
+      <pre><code>InputChoiceSet taskType = InputChoiceSet.create("taskType", "Task Type")
+    .filtered()
+    .required(true)
+    .placeholder("Please select")
+    .addChoice("KYC", "KYC")
+    .addChoice("Contract", "Contract");</code></pre>
+
+      <h4>InputText 示例</h4>
+      <pre><code>InputText legalEntity = InputText.create("legalEntity", "Legal Entity")
+    .required(true)
+    .placeholder("Please input")
+    .value("公司1");</code></pre>
+
+      <h4>FactSet 示例</h4>
+      <pre><code>FactSet facts = FactSet.create()
+    .addFact("Task ID", "WT-001")
+    .addFact("Status", "Created");</code></pre>
+    </section>
+
+    <section>
+      <h3>Actions（CardAction 子类）</h3>
+      <table>
+        <tr><th>类名</th><th>JSON type</th><th>关键字段</th></tr>
+        <tr><td><code>ActionSubmit</code></td><td>Action.Submit</td><td>title, data{}, associatedInputs</td></tr>
+        <tr><td><code>ActionOpenUrl</code></td><td>Action.OpenUrl</td><td>title, url</td></tr>
+      </table>
+      <pre><code>ActionSubmit submit = ActionSubmit.create("Submit")
+    .data("formType", "operateSubmit")
+    .data("action", "create");</code></pre>
+    </section>
+
+    <section>
+      <h3>Bot Activity 信封</h3>
+      <table>
+        <tr><th>类名</th><th>说明</th></tr>
+        <tr><td><code>BotActivityResponse</code></td><td>type=message，含 attachments 或 text</td></tr>
+        <tr><td><code>BotAttachment</code></td><td>contentType + content（AdaptiveCard）</td></tr>
+      </table>
+      <pre><code>// 返回带 Card 的 Activity
+BotActivityResponse activity = BotActivityResponse.messageWithCard(card);
+
+// contentType 固定值
+BotActivityResponse.CONTENT_TYPE_ADAPTIVE
+// = "application/vnd.microsoft.card.adaptive"</code></pre>
+    </section>
+
+    <section>
+      <h3>预置 Builder（CardBuilders）</h3>
+      <table>
+        <tr><th>方法</th><th>用途</th></tr>
+        <tr><td><code>workTrackerNewTaskForm(legalEntity)</code></td><td>WorkTracker 新建任务表单</td></tr>
+        <tr><td><code>approvalCard(requestId, ...)</code></td><td>审批卡片（Approve/Reject）</td></tr>
+        <tr><td><code>taskStatusCard(taskId, status, url)</code></td><td>任务状态通知 + 链接</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h3>请求 DTO</h3>
+      <table>
+        <tr><th>类名</th><th>用途</th></tr>
+        <tr><td><code>WorkTrackerSubmitRequest</code></td><td>WorkTracker 表单 Submit 数据</td></tr>
+        <tr><td><code>ApprovalActionRequest</code></td><td>审批同意/拒绝</td></tr>
+        <tr><td><code>ApiResponse&lt;T&gt;</code></td><td>统一响应包装</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h3>Jackson 多态配置</h3>
+      <p><code>CardElement</code> 和 <code>CardAction</code> 使用 <code>@JsonTypeInfo</code> + <code>@JsonSubTypes</code>，
+      序列化时自动输出正确的 <code>type</code> 字段，无需手动设置。</p>
+      <pre><code>@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.EXISTING_PROPERTY, property = "type")
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = TextBlock.class, name = "TextBlock"),
+    @JsonSubTypes.Type(value = InputText.class, name = "Input.Text"),
+    ...
+})</code></pre>
+    </section>
+
+    <footer>
+      <p><a href="api-examples.html">下一章：接口示例 →</a></p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

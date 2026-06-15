@@ -1,0 +1,56 @@
+{
+  "type": "AdaptiveCard",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "WorkTracker - New Task",
+      "size": "Large",
+      "weight": "Bolder",
+      "margin": "0 0 12px 0"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "taskType",
+      "label": "Task Type",
+      "style": "filtered",
+      "isRequired": true,
+      "placeholder": "Please select",
+      "choices": [
+        {"title": "KYC", "value": "KYC"},
+        {"title": "Contract", "value": "Contract"},
+        {"title": "DDR", "value": "DDR"}
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "legalEntity",
+      "label": "Legal Entity",
+      "isRequired": true,
+      "placeholder": "Please input",
+      "value": "{{legalEntity}}"
+    },
+    {
+      "type": "Input.ChoiceSet",
+      "id": "operateType",
+      "label": "Operate Type",
+      "style": "filtered",
+      "isRequired": true,
+      "placeholder": "Please select",
+      "choices": [
+        {"title": "New", "value": "New"},
+        {"title": "Update", "value": "Update"},
+        {"title": "CDD", "value": "CDD"},
+        {"title": "Query", "value": "Query"},
+        {"title": "Renew", "value": "Renew"}
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Submit",
+      "title": "Submit",
+      "data": {"formType": "operateSubmit"}
+    }
+  ]
+}
