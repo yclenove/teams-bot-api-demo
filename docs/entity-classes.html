@@ -10,9 +10,10 @@
 <div class="layout">
   <aside class="sidebar">
     <h1>Teams Bot API Demo</h1>
-    <p class="subtitle">下游 API + Adaptive Card 文档包</p>
+    <p class="subtitle">下游 API + Adaptive Card 文档包 · JDK 8</p>
     <nav>
       <a href="index.html">首页</a>
+      <a href="glossary.html">术语解释</a>
       <a href="adaptive-cards.html">Adaptive Cards</a>
       <a href="teams-bot-integration.html">Teams Bot 集成</a>
       <a href="entity-classes.html" class="active">实体类参考</a>
@@ -22,8 +23,31 @@
   <main class="main">
     <div class="hero">
       <h2>实体类参考</h2>
-      <p>本项目提供的 Adaptive Card 与 Bot Activity Java 实体类，使用 Jackson 多态序列化生成标准 JSON。</p>
+      <p>
+        「实体类」指用 Java 类表示 JSON 结构的 POJO。本项目分两类：
+        <strong>Card 实体类</strong>（描述表单 UI）与 <strong>Activity 信封类</strong>（描述 Bot 外层消息）。
+        术语说明见 <a href="glossary.html">术语解释</a>。
+      </p>
     </div>
+
+    <section>
+      <h3>两类实体类的区别</h3>
+      <table>
+        <tr><th>类型</th><th>包路径</th><th>对应 JSON</th><th>何时使用</th></tr>
+        <tr>
+          <td><span class="term">Card 实体类</span></td>
+          <td><code>card.model.*</code></td>
+          <td><code>{"type":"AdaptiveCard",...}</code></td>
+          <td>方式 A：上游只要 Card 本体（最常见）</td>
+        </tr>
+        <tr>
+          <td><span class="term">Activity 信封类</span></td>
+          <td><code>bot.model.*</code></td>
+          <td><code>{"type":"message","attachments":[...]}</code></td>
+          <td>方式 B：上游要你返回「可直接发送的完整 Bot 消息」</td>
+        </tr>
+      </table>
+    </section>
 
     <section>
       <h3>包结构</h3>
@@ -90,16 +114,38 @@ com.example.teamsbot.api            — REST Controller</code></pre>
     </section>
 
     <section>
-      <h3>Bot Activity 信封</h3>
+      <h3>Activity 信封类（bot.model）</h3>
+      <div class="callout">
+        <strong>Activity</strong> = Bot Framework 的一条消息 JSON。<strong>信封</strong> = 比喻外层容器，里面装 Attachment 或 text。<br>
+        这两个类<strong>不是 Microsoft 官方 jar 里的类</strong>，是本项目为下游 API 场景简化的 POJO，字段与官方 Activity 协议对齐。
+      </div>
       <table>
-        <tr><th>类名</th><th>说明</th></tr>
-        <tr><td><code>BotActivityResponse</code></td><td>type=message，含 attachments 或 text</td></tr>
-        <tr><td><code>BotAttachment</code></td><td>contentType + content（AdaptiveCard）</td></tr>
+        <tr><th>类名</th><th>含义</th><th>主要字段</th></tr>
+        <tr>
+          <td><code>BotActivityResponse</code></td>
+          <td>一条 Bot 回复消息（信封）</td>
+          <td><code>type=message</code>、<code>text</code>（可选）、<code>attachments</code>（可选）</td>
+        </tr>
+        <tr>
+          <td><code>BotAttachment</code></td>
+          <td>消息里的一个附件槽位</td>
+          <td><code>contentType</code>、<code>content</code>（放 AdaptiveCard 对象）</td>
+        </tr>
       </table>
-      <pre><code>// 返回带 Card 的 Activity
+      <pre><code>// 构造：message + 一张 Adaptive Card 附件
+AdaptiveCard card = CardBuilders.workTrackerNewTaskForm("公司1");
 BotActivityResponse activity = BotActivityResponse.messageWithCard(card);
 
-// contentType 固定值
+// 序列化后结构示意：
+// {
+//   "type": "message",
+//   "attachments": [{
+//     "contentType": "application/vnd.microsoft.card.adaptive",
+//     "content": { "type": "AdaptiveCard", "body": [...], ... }
+//   }]
+// }
+
+// contentType 常量（Adaptive Card 在 Bot 协议中的 MIME 类型）
 BotActivityResponse.CONTENT_TYPE_ADAPTIVE
 // = "application/vnd.microsoft.card.adaptive"</code></pre>
     </section>

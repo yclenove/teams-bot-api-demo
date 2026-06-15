@@ -1,6 +1,6 @@
 package com.example.teamsbot.api.dto;
 
-import jakarta.validation.constraints.NotBlank;
+import javax.validation.constraints.NotBlank;
 
 /**
  * WorkTracker 表单提交 DTO。

@@ -5,7 +5,7 @@ import com.example.teamsbot.api.dto.ApprovalActionRequest;
 import com.example.teamsbot.api.dto.WorkTrackerSubmitRequest;
 import com.example.teamsbot.card.builder.CardBuilders;
 import com.example.teamsbot.card.model.AdaptiveCard;
-import jakarta.validation.Valid;
+import javax.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;

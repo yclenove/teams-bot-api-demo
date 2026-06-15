@@ -10,9 +10,10 @@
 <div class="layout">
   <aside class="sidebar">
     <h1>Teams Bot API Demo</h1>
-    <p class="subtitle">下游 API + Adaptive Card 文档包</p>
+    <p class="subtitle">下游 API + Adaptive Card 文档包 · JDK 8</p>
     <nav>
       <a href="index.html" class="active">首页</a>
+      <a href="glossary.html">术语解释</a>
       <a href="adaptive-cards.html">Adaptive Cards</a>
       <a href="teams-bot-integration.html">Teams Bot 集成</a>
       <a href="entity-classes.html">实体类参考</a>
@@ -23,60 +24,87 @@
     <div class="hero">
       <h2>Teams Bot 下游 API 文档包</h2>
       <p>
-        本仓库演示<strong>上游 Teams Bot 调用下游 Java REST API</strong>获取 Adaptive Card JSON 的完整方案。
-        包含实体类、接口示例、集成说明与可运行 Spring Boot 代码。
+        本仓库是一个 <strong>JDK 8 + Spring Boot 2.7</strong> 的 Java 示例：演示<strong>上游 Teams Bot 如何通过 HTTP 调用你的业务 API</strong>，
+        获取 Adaptive Card（自适应卡片）JSON，并在 Teams 里展示表单。
       </p>
     </div>
+
+    <section>
+      <h3>读文档前：你在整个链路里是哪一环？</h3>
+      <p>Teams 机器人项目常拆成两层，术语不要混用：</p>
+      <table>
+        <tr><th>角色</th><th>职责</th><th>是否需要 Bot SDK</th></tr>
+        <tr>
+          <td><span class="term">上游 Teams Bot</span></td>
+          <td>与 Microsoft Teams 对话；收用户消息；把 Card 发给用户；收 Submit 数据</td>
+          <td>需要 Bot Framework SDK</td>
+        </tr>
+        <tr>
+          <td><span class="term">下游 Java API（本仓库）</span></td>
+          <td>业务逻辑；生成 Card JSON；处理表单提交</td>
+          <td><strong>不需要</strong></td>
+        </tr>
+      </table>
+      <div class="callout">
+        若你不熟悉 <strong>Activity</strong>、<strong>Attachment</strong>、<strong>Adaptive Card</strong>、<strong>Activity 信封</strong> 等词，
+        请先阅读 <a href="glossary.html"><strong>术语解释</strong></a>，再往下看集成与实体类文档。
+      </div>
+    </section>
 
     <section>
       <h3>架构概览</h3>
       <div class="flow">┌─────────────┐     HTTP      ┌──────────────────┐     Activity     ┌─────────────┐
 │   Teams     │ ◄──────────── │  上游 Teams Bot   │ ◄─────────────── │  Microsoft  │
-│   Client    │               │  (Bot Framework)  │                  │   Azure     │
+│  客户端     │               │  (Bot Framework)  │     Azure 路由    │   Azure     │
 └─────────────┘               └────────┬─────────┘                  └─────────────┘
-                                       │ REST API
+                                       │ REST API（普通 HTTP）
                                        ▼
                               ┌──────────────────┐
-                              │  下游 Java API     │  ← 本仓库
-                              │  (你的业务服务)    │
+                              │  下游 Java API     │  ← 本仓库模拟的服务
+                              │  (你的业务系统)    │
                               └──────────────────┘</div>
-      <div class="callout">
-        <strong>你的角色是下游：</strong>不需要接入 Bot Framework SDK 收发消息，只需返回 Teams 可渲染的
-        Adaptive Card JSON（或带 Attachment 的 Bot Activity 信封）。
-      </div>
+      <p><strong>Activity</strong>：Bot Framework 里「一条消息」的 JSON 单元（见<a href="glossary.html">术语解释</a>）。</p>
     </section>
 
     <section>
       <h3>文档导航</h3>
       <div class="card-grid">
+        <a class="card" href="glossary.html">
+          <h4>术语解释 ★ 建议先读</h4>
+          <p>Teams、Bot Framework、Activity、信封、Attachment、Adaptive Card、Submit 等零基础说明。</p>
+        </a>
         <a class="card" href="adaptive-cards.html">
           <h4>Adaptive Cards</h4>
-          <p>Card JSON 结构、官方 jar 包现状、推荐实现方式（POJO / 模板）。</p>
+          <p>Card JSON 结构、官方 jar 包现状、三种实现方式（模板 / POJO / 动态 JSON）。</p>
         </a>
         <a class="card" href="teams-bot-integration.html">
           <h4>Teams Bot 集成</h4>
-          <p>上游 Bot 如何调用你的 API、Submit 回调数据格式、两种返回契约。</p>
+          <p>上游 Bot 如何调你的 API、Submit 回传格式、两种返回契约（只返 Card / 返 Activity 信封）。</p>
         </a>
         <a class="card" href="entity-classes.html">
           <h4>实体类参考</h4>
-          <p>本项目提供的 Adaptive Card / Bot Activity Java 实体类清单与用法。</p>
+          <p>本项目 Java 类与 JSON 字段的对应关系，含 BotActivityResponse（Activity 信封类）说明。</p>
         </a>
         <a class="card" href="api-examples.html">
           <h4>接口示例</h4>
-          <p>GET 卡片、GET Activity、POST 表单提交的 curl 示例与响应样例。</p>
+          <p>7 个 REST 接口的 curl 命令与响应样例。</p>
         </a>
       </div>
     </section>
 
     <section>
       <h3>快速开始</h3>
+      <p>环境：<strong>JDK 1.8</strong>、Maven 3.6+。</p>
       <pre><code># 克隆并启动
 git clone https://github.com/yclenove/teams-bot-api-demo.git
 cd teams-bot-api-demo
 mvn spring-boot:run
 
-# 获取 WorkTracker 表单 Card
+# 获取 WorkTracker 表单 Card（方式 A：只返回 Card JSON）
 curl http://localhost:8080/api/teams/cards/work-tracker
+
+# 获取带 Attachment 的 Activity（方式 B：返回 Activity 信封）
+curl http://localhost:8080/api/teams/activities/work-tracker
 
 # 浏览 HTML 文档
 open http://localhost:8080/docs/index.html</code></pre>
@@ -86,10 +114,10 @@ open http://localhost:8080/docs/index.html</code></pre>
       <h3>依赖说明</h3>
       <table>
         <tr><th>依赖</th><th>用途</th><th>是否必需</th></tr>
-        <tr><td>Spring Boot Web</td><td>REST API</td><td>是</td></tr>
-        <tr><td>Jackson</td><td>Card JSON 序列化</td><td>是（Spring 自带）</td></tr>
-        <tr><td>com.microsoft.bot:bot-schema</td><td>Bot Activity 信封参考</td><td>可选</td></tr>
-        <tr><td>Adaptive Cards 官方 Java SDK</td><td>Card 实体类</td><td><strong>不存在</strong>（需自建 POJO）</td></tr>
+        <tr><td>Spring Boot 2.7 Web</td><td>REST API（兼容 JDK 8）</td><td>是</td></tr>
+        <tr><td>Jackson</td><td>把 Java 实体类序列化为 Card / Activity JSON</td><td>是（Spring 自带）</td></tr>
+        <tr><td>com.microsoft.bot:bot-schema</td><td>Microsoft 官方的 Activity、Attachment 等<strong>协议类</strong>，作参考；不含 Card UI 元素类</td><td>可选</td></tr>
+        <tr><td>Adaptive Cards 官方 Java SDK</td><td>Card 的 TextBlock、Input.ChoiceSet 等实体类</td><td><strong>后端不存在</strong>（本项目自建 POJO）</td></tr>
       </table>
     </section>
 

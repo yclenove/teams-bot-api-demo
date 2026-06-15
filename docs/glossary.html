@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>术语解释 — Teams Bot API Demo</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <h1>Teams Bot API Demo</h1>
+    <p class="subtitle">下游 API + Adaptive Card 文档包</p>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="glossary.html" class="active">术语解释</a>
+      <a href="adaptive-cards.html">Adaptive Cards</a>
+      <a href="teams-bot-integration.html">Teams Bot 集成</a>
+      <a href="entity-classes.html">实体类参考</a>
+      <a href="api-examples.html">接口示例</a>
+    </nav>
+  </aside>
+  <main class="main">
+    <div class="hero">
+      <h2>术语解释</h2>
+      <p>本文档从零解释 Teams Bot 集成分工中常见的英文/技术名词，不预设你已了解 Bot Framework 或 Microsoft 365 生态。</p>
+    </div>
+
+    <section>
+      <h3>角色与系统</h3>
+
+      <dl class="glossary-item">
+        <dt>Microsoft Teams（Teams）</dt>
+        <dd>微软的企业协作/聊天软件，类似企业版微信或 Slack。用户在这里与 Bot 对话、填写卡片表单。</dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Teams Bot / 聊天机器人</dt>
+        <dd>在 Teams 里可以收发消息的自动化程序。用户发「新建任务」，Bot 可以回复文字或一张可交互的卡片。</dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>上游 / 下游（本项目的分工）</dt>
+        <dd>
+          <strong>上游</strong>：负责接入 Teams 与 Bot Framework 的团队/服务——接收用户消息、把 Card 发给 Teams、接收用户点击 Submit 的数据。<br>
+          <strong>下游（你）</strong>：普通 Java REST 业务服务——提供业务数据、生成 Card JSON、处理表单提交。<strong>不需要</strong>自己注册 Bot、不需要暴露 <code>/api/messages</code> 给 Microsoft。
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Bot Framework（机器人框架）</dt>
+        <dd>Microsoft 提供的一套 SDK 与协议，用于编写「能接入 Teams、Web Chat 等渠道」的 Bot。上游 Bot 通常使用 Java/C#/Node 的 Bot Framework SDK。</dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Azure Bot Service</dt>
+        <dd>在 Azure 云上注册 Bot 的服务，配置 App ID、消息入口地址（Messaging Endpoint）等。Bot 的消息先经过 Azure，再路由到你的 Bot 服务。</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h3>消息与 JSON 结构</h3>
+
+      <dl class="glossary-item">
+        <dt>Activity（活动 / 消息单元）</dt>
+        <dd>
+          Bot Framework 里<strong>每一次交互</strong>的数据单元，用 JSON 表示。例如：用户发来一条文字、Bot 回复一张卡片、用户点击按钮，各自都是一条 Activity。<br>
+          常见字段：<code>type</code>（如 <code>message</code>）、<code>text</code>、<code>attachments</code>、<code>value</code>（Submit 时用户填写的数据）。
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Activity 信封 / 信封类（本项目说法）</dt>
+        <dd>
+          「信封」是比喻：<strong>Activity 是外层包装</strong>，里面可以装文字，也可以装附件（如 Adaptive Card）。<br>
+          本项目的 <code>BotActivityResponse</code>、<code>BotAttachment</code> 就是用来构造这种<strong>外层 JSON</strong> 的 Java 类——告诉上游 Bot：「请把下面这段 JSON 原样发给 Teams」。<br>
+          若上游约定「只收 Card 本体」，则你<strong>不需要</strong>返回 Activity 信封，只返回 Card JSON 即可。
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Attachment（附件）</dt>
+        <dd>
+          Activity 里携带的富媒体内容，由 <code>contentType</code> 说明类型、<code>content</code> 放具体内容。<br>
+          Adaptive Card 的 <code>contentType</code> 固定为：<code>application/vnd.microsoft.card.adaptive</code>。
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Adaptive Card（自适应卡片）</dt>
+        <dd>
+          一种<strong>用 JSON 描述的 UI 表单/卡片</strong>，Teams 客户端会把它渲染成下拉框、输入框、按钮等原生控件。<br>
+          不是 HTML 页面，也不是 Java Swing 界面；就是一段 JSON，例如 <code>{"type":"AdaptiveCard","body":[...],"actions":[...]}</code>。<br>
+          官方站点：<a href="https://adaptivecards.io/">adaptivecards.io</a>
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Action.Submit（提交动作）</dt>
+        <dd>
+          Adaptive Card 上的一种按钮类型。用户点击后，Teams 会把表单里各 <code>Input.*</code> 字段的值，与按钮上 <code>data</code> 里的隐藏字段合并，回传给 Bot（存在 Activity 的 <code>value</code> 里）。
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Input.ChoiceSet / Input.Text 等</dt>
+        <dd>Adaptive Card 里的表单控件类型：下拉选择、文本输入、开关等。每个控件有 <code>id</code>，Submit 时以 id 为 key 回传值。</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h3>Java 与依赖</h3>
+
+      <dl class="glossary-item">
+        <dt>实体类 / POJO</dt>
+        <dd>Java 里用普通类（Plain Old Java Object）表示 JSON 结构，配合 Jackson 序列化成 JSON。本项目 <code>AdaptiveCard</code>、<code>TextBlock</code> 等即此类。</dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>bot-schema（Maven 依赖）</dt>
+        <dd>
+          Microsoft 官方的 <code>com.microsoft.bot:bot-schema</code> jar，包含 Bot Framework 的 Activity、Attachment 等<strong>协议层</strong> Java 类。<br>
+          <strong>不包含</strong> Adaptive Card 各 UI 元素（TextBlock、Input.ChoiceSet）的完整实体类。Card 内容在官方示例里通常用 <code>ObjectNode</code> 或 JSON 字符串。
+        </dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>Builder（构建器）</dt>
+        <dd>用链式方法组装 Card 的辅助类。本项目的 <code>CardBuilders.workTrackerNewTaskForm()</code> 即预置好的表单 Card 工厂方法。</dd>
+      </dl>
+
+      <dl class="glossary-item">
+        <dt>DTO（Data Transfer Object）</dt>
+        <dd>接口入参/出参用的数据传输对象，如 <code>WorkTrackerSubmitRequest</code> 对应用户 Submit 后上游 Bot 转发过来的 JSON 字段。</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h3>两种 API 返回方式（务必与上游对齐）</h3>
+      <table>
+        <tr><th>方式</th><th>你返回什么</th><th>上游 Bot 做什么</th></tr>
+        <tr>
+          <td><strong>方式 A（常见）</strong><br>只返回 Card</td>
+          <td>Adaptive Card JSON 本体<br><code>/api/teams/cards/*</code></td>
+          <td>Bot 自己创建 Attachment，设置 contentType，把 Card 塞进 Activity 再发给 Teams</td>
+        </tr>
+        <tr>
+          <td><strong>方式 B</strong><br>返回 Activity 信封</td>
+          <td>带 attachments 的 message Activity<br><code>/api/teams/activities/*</code></td>
+          <td>Bot 几乎不用加工，直接把返回的 JSON 发给 Teams</td>
+        </tr>
+      </table>
+    </section>
+
+    <footer>
+      <p><a href="index.html">← 返回首页</a></p>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

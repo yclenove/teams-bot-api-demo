@@ -4,7 +4,13 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.example.teamsbot.card.model.AdaptiveCard;
 
 /**
- * Bot Attachment，content 为 Adaptive Card 对象。
+ * Bot Framework Activity 中的「Attachment（附件）」。
+ *
+ * <p>Attachment 是 Activity 里携带富媒体内容的槽位，由两部分组成：
+ * <ul>
+ *   <li>{@code contentType}：内容类型。Adaptive Card 固定为 {@link BotActivityResponse#CONTENT_TYPE_ADAPTIVE}</li>
+ *   <li>{@code content}：具体内容。Adaptive Card 场景下为 Card JSON 对象</li>
+ * </ul>
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BotAttachment {

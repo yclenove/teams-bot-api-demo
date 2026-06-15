@@ -124,9 +124,11 @@ li { margin-bottom: 6px; }
   border-radius: var(--radius);
   padding: 20px;
   transition: border-color 0.2s;
+  color: inherit;
+  display: block;
 }
 
-.card:hover { border-color: var(--accent); }
+.card:hover { border-color: var(--accent); text-decoration: none; }
 
 .card h4 { margin-top: 0; color: var(--text); }
 
@@ -176,6 +178,7 @@ th, td {
   border: 1px solid var(--border);
   padding: 10px 14px;
   text-align: left;
+  vertical-align: top;
 }
 
 th { background: var(--surface); color: var(--accent); }
@@ -201,6 +204,30 @@ tr:nth-child(even) { background: rgba(30, 41, 59, 0.5); }
   font-size: 0.85rem;
   white-space: pre;
   overflow-x: auto;
+}
+
+.term {
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.glossary-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+
+.glossary-item dt {
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.glossary-item dd {
+  color: var(--muted);
+  margin-left: 0;
 }
 
 footer {

@@ -7,8 +7,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Bot Framework Activity 简化信封，供上游 Bot 直接转发。
- * 完整类型可参考 com.microsoft.bot.schema.Activity。
+ * Bot Framework「Activity 信封」的简化 Java 表示。
+ *
+ * <p><b>什么是 Activity？</b> Bot Framework 里每一次消息交互的 JSON 单元（用户发言、Bot 回复、按钮点击等）。
+ *
+ * <p><b>为什么叫「信封」？</b> Activity 是外层容器，里面可以装：
+ * <ul>
+ *   <li>纯文字（{@code text} 字段）</li>
+ *   <li>或附件列表（{@code attachments}），例如 Adaptive Card</li>
+ * </ul>
+ * 比喻成信封：Card 是信纸，Activity 是信封。
+ *
+ * <p>上游 Bot 若约定「你返回完整 message JSON」，可使用本类构造响应。
+ * 若约定「只返回 Card 本体」，则不需要本类，直接返回 {@link AdaptiveCard} 即可。
+ *
+ * <p>Microsoft 完整协议类：{@code com.microsoft.bot.schema.Activity}
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class BotActivityResponse {
